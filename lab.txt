@@ -1,0 +1,252 @@
+====================================================
+EXPERIMENT NO. 1
+TITLE: Image Processing Concept
+====================================================
+
+% Experiment 1: Image Processing Concept
+I = imread('pout.tif');
+J = imcomplement(I);
+
+figure, imshow(I);
+title('Original Image');
+
+figure, imshow(J);
+title('Complement Image');
+
+K = imadjust(I, [0; 0.4], [0.5; 1]);
+figure, imshow(K);
+title('Adjusted Image');
+
+
+====================================================
+EXPERIMENT NO. 2
+TITLE: Histogram Equalization
+====================================================
+
+% Experiment 2: Histogram Equalization
+I = imread('trees.tif');
+J = imcomplement(I);
+
+figure, imhist(J,100);
+figure, imshow(I);
+title('Original Image');
+
+figure, imshow(J);
+title('Complement Image');
+
+I_eq = histeq(I);
+figure, imhist(I_eq,64);
+title('Equalized Histogram');
+
+figure, imhist(J,64);
+title('Histogram');
+
+n = numel(I_eq);
+p = imhist(I_eq) / n;
+
+figure, plot(p);
+title('Normalized Histogram');
+
+K = imadjust(I_eq, [0;1], [0.4;1], 0.5);
+figure, imshow(K);
+title('Adjusted Image');
+
+T = maketform('affine',[0.3 0 0; 0.5 1 0; 0 1 1]);
+I2 = imtransform(I_eq, T);
+figure, imshow(I2);
+title('Forward Image');
+
+
+====================================================
+EXPERIMENT NO. 3
+TITLE: Averaging Filter (Smoothing)
+====================================================
+
+% Experiment 3: Averaging Filter
+I = imread('trees.tif');
+
+subplot(2,2,1);
+imshow(I);
+title('Original Image');
+
+f = ones(3,3)/9;
+h = imfilter(I, f, 'circular');
+
+subplot(2,2,2);
+imshow(h);
+title('Averaged Image');
+
+
+====================================================
+EXPERIMENT NO. 4
+TITLE: Opening and Closing
+====================================================
+
+% Experiment 4: Opening and Closing
+f = imread('coins.png');
+
+se = strel('square',20);
+
+fo = imopen(f, se);
+figure, imshow(f);
+title('Input Image');
+
+figure, imshow(fo);
+title('Opening Image');
+
+fc = imclose(f, se);
+figure, imshow(fc);
+title('Closing Image');
+
+foc = imclose(fo, se);
+figure, imshow(foc);
+title('Closing After Opening');
+
+
+====================================================
+EXPERIMENT NO. 5
+TITLE: Region of Interest (ROI)
+====================================================
+
+% Experiment 5: ROI
+clc;
+close all;
+
+load trees
+I = ind2gray(X, map);
+
+figure, imshow(I);
+title('Original Image');
+
+I2 = roifill;
+figure, imshow(I2);
+title('ROI Filled Image');
+
+
+====================================================
+EXPERIMENT NO. 6
+TITLE: Edge Detection Algorithms
+====================================================
+
+% Experiment 6: Edge Detection
+I = imread('coins.png');
+
+figure, imshow(I);
+title('Original Image');
+
+h = ones(5,5)/25;
+b = imfilter(I, h);
+
+figure, imshow(b);
+title('Filtered Image');
+
+c = edge(b, 'sobel');
+figure, imshow(c);
+title('Sobel Edge');
+
+d = edge(b, 'prewitt');
+figure, imshow(d);
+title('Prewitt Edge');
+
+e = edge(b, 'roberts');
+figure, imshow(e);
+title('Roberts Edge');
+
+f = edge(b, 'canny');
+figure, imshow(f);
+title('Canny Edge');
+
+
+====================================================
+EXPERIMENT NO. 7
+TITLE: Image Sharpening Using Gradient Mask
+====================================================
+
+% Experiment 7: Image Sharpening
+I = imread('coins.png');
+
+subplot(2,2,1);
+imshow(I);
+title('Original Image');
+
+h = fspecial('sobel');
+F = imfilter(I, h, 'replicate');
+
+subplot(2,2,2);
+imshow(F);
+title('Sobel Filtered Image');
+
+s = I + F;
+
+subplot(2,2,4);
+imshow(s);
+title('Sharpened Image');
+
+
+====================================================
+EXPERIMENT NO. 8
+TITLE: Erosion and Dilation
+====================================================
+
+% Experiment 8: Erosion and Dilation
+f = imread('coins.png');
+
+B = [0 1 1; 1 1 1; 0 1 0];
+f1 = imdilate(f, B);
+
+se = strel('disk',10);
+f2 = imerode(f, se);
+
+figure, imshow(f);
+title('Input Image');
+
+figure, imshow(f1);
+title('Dilated Image');
+
+figure, imshow(f2);
+title('Eroded Image');
+
+
+====================================================
+EXPERIMENT NO. 9
+TITLE: DCT Basis Computation
+====================================================
+
+% Experiment 9: DCT Basis Computation
+clc;
+clear all;
+close all;
+
+m = input('Enter the basis matrix dimension: ');
+n = m;
+
+alpha2 = ones(1,n)*sqrt(2/n);
+alpha2(1) = sqrt(1/n);
+
+alpha1 = ones(1,m)*sqrt(2/m);
+alpha1(1) = sqrt(1/m);
+
+for u = 0:m-1
+    for v = 0:n-1
+        for x = 0:m-1
+            for y = 0:n-1
+                a{u+1,v+1}(x+1,y+1) = ...
+                    alpha1(u+1)*alpha2(v+1)* ...
+                    cos((2*x+1)*u*pi/(2*n))* ...
+                    cos((2*y+1)*v*pi/(2*n));
+            end
+        end
+    end
+end
+
+mag = a;
+figure;
+k = 1;
+
+for i = 1:m
+    for j = 1:n
+        subplot(m,n,k);
+        imshow(mag{i,j}, []);
+        k = k + 1;
+    end
+end
